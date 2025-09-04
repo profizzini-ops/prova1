@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI per la Didattica — Guida per Docenti in Formazione</title>
+  <meta name="description" content="Webapp informativa per docenti in formazione: funzionamento dell'AI, rischi, costi e applicazioni nella scuola e nella ricerca medica." />
+  <style>
+    :root{
+      --bg: #0f1226;
+      --panel: #14183b;
+      --text: #eef2ff;
+      --muted: #c7cffc;
+      --accent: #ff4d6d;   /* rosa corallo */
+      --accent-2: #ffd166; /* giallo miele */
+      --accent-3: #06d6a0; /* verde acqua */
+      --accent-4: #118ab2; /* azzurro */
+      --ring: rgba(255,255,255,0.3);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 999px; /* super arrotondato per i bottoni */
+    }
+
+    @media (prefers-color-scheme: light){
+      :root{
+        --bg: #f7f7ff;
+        --panel: #ffffff;
+        --text: #161a42;
+        --muted: #3a3f7a;
+        --ring: rgba(0,0,0,0.1);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin:0; background: radial-gradient(1200px 600px at 10% 0%, #1a1f4d, var(--bg)); color: var(--text); font-family: system-ui,-apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; line-height: 1.6; }
+
+    /* NAV */
+    .nav-wrap{ position: sticky; top:0; z-index: 50; backdrop-filter: saturate(140%) blur(8px); background: linear-gradient(90deg, rgba(20,24,59,.85), rgba(20,24,59,.65)); box-shadow: var(--shadow); }
+    nav{ max-width:1100px; margin:0 auto; display:flex; align-items:center; gap:.75rem; padding:.75rem 1rem; }
+    .brand{ display:flex; align-items:center; gap:.6rem; font-weight:800; letter-spacing:.3px; }
+    .brand .dot{ width:12px; height:12px; border-radius:50%; background:conic-gradient(from 180deg, var(--accent), var(--accent-2), var(--accent-3), var(--accent-4), var(--accent)); box-shadow:0 0 0 3px rgba(255,255,255,.15); }
+
+    .menu{ display:flex; flex-wrap:wrap; gap:.5rem; margin-left:auto; }
+    .btn{ display:inline-block; padding:.6rem 1rem; border-radius: var(--radius); background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%); color:#0b0b0b; font-weight:700; text-decoration:none; border: 1px solid rgba(255,255,255,.15); box-shadow: 0 6px 16px rgba(255,77,109,.35); transition: transform .08s ease, box-shadow .2s ease, filter .2s;
+    }
+    .btn:hover{ transform: translateY(-2px); filter: brightness(1.05); box-shadow: 0 10px 24px rgba(255,77,109,.45); }
+    .btn.alt{ background: linear-gradient(135deg, var(--accent-3), var(--accent-4)); color:#05131a; box-shadow: 0 6px 16px rgba(17,138,178,.35); }
+
+    /* HERO */
+    .hero{ max-width:1100px; margin: 2.5rem auto 1.25rem; padding: 1.25rem; display:grid; grid-template-columns: 1.2fr .8fr; gap:1rem; }
+    .card{ background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03)); border: 1px solid var(--ring); border-radius: 24px; padding: 1.25rem; box-shadow: var(--shadow); }
+    .hero h1{ font-size: clamp(1.8rem, 3vw + 1rem, 3rem); margin:.25rem 0 .5rem; line-height:1.15; }
+    .hero p{ color: var(--muted); margin:.5rem 0 1rem; }
+    .pill{ display:inline-flex; align-items:center; gap:.5rem; padding:.35rem .7rem; border-radius: var(--radius); background: linear-gradient(90deg, var(--accent-4), var(--accent-3)); color:#072014; font-weight:700; width:max-content; box-shadow: 0 6px 16px rgba(6,214,160,.35); }
+
+    .hero .side{ display:grid; gap: .75rem; }
+    .tick{ display:flex; align-items:flex-start; gap:.6rem; }
+    .tick .dot{ width:.65rem; height:.65rem; border-radius:50%; background: var(--accent-2); margin-top:.35rem; }
+
+    /* CONTENT */
+    main{ max-width:1100px; margin: 0 auto; padding: 0 1.25rem 3rem; }
+    section{ scroll-margin-top: 88px; }
+    .section{ display:grid; grid-template-columns: 1fr; gap:1rem; margin: 1.25rem 0; }
+
+    .grid-2{ display:grid; grid-template-columns: repeat(2, 1fr); gap:1rem; }
+    .grid-3{ display:grid; grid-template-columns: repeat(3, 1fr); gap:1rem; }
+
+    h2{ font-size: clamp(1.2rem, .8rem + 1.8vw, 2rem); margin: .25rem 0; }
+    h3{ margin:.25rem 0; }
+    ul{ margin:.25rem 0 .5rem 1.15rem; }
+
+    .tag{ display:inline-block; font-size:.8rem; padding:.25rem .6rem; border-radius: var(--radius); background: #ffffff10; border:1px solid var(--ring); margin-right:.35rem; }
+
+    details{ background: #ffffff0a; border:1px solid var(--ring); border-radius: 16px; padding:.5rem .75rem; }
+    details summary{ cursor:pointer; font-weight:700; }
+
+    .notice{ border-left: 4px solid var(--accent-2); padding:.5rem .75rem; background:#ffffff0a; border-radius: 10px; }
+
+    /* FOOTER */
+    footer{ text-align:center; color: var(--muted); padding: 2rem 1rem; }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px){
+      .hero{ grid-template-columns: 1fr; }
+      .menu{ gap:.4rem; }
+      .btn{ padding:.55rem .85rem; }
+      .grid-2{ grid-template-columns: 1fr; }
+      .grid-3{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <div class="nav-wrap">
+    <nav aria-label="Menu principale">
+      <div class="brand" aria-label="Logo">
+        <span class="dot" aria-hidden="true"></span>
+        <span>AI per la Didattica</span>
+      </div>
+      <div class="menu">
+        <a class="btn" href="#home">Home</a>
+        <a class="btn alt" href="#funzionamento">Funzionamento</a>
+        <a class="btn" href="#rischi">Rischi</a>
+        <a class="btn alt" href="#costi">Costi</a>
+        <a class="btn" href="#primaria">Primaria</a>
+        <a class="btn alt" href="#secondaria">Secondaria</a>
+        <a class="btn" href="#ricerca-medica">Ricerca medica</a>
+      </div>
+    </nav>
+  </div>
+
+  <!-- HERO / HOME -->
+  <header id="home" class="hero">
+    <div class="card">
+      <span class="pill">Webapp per docenti in formazione</span>
+      <h1>Intelligenza Artificiale a scuola: <span style="white-space:nowrap">capirla</span>, usarla, <span style="white-space:nowrap">valutarla</span>.</h1>
+      <p>Questa guida pratica presenta i concetti chiave dell'AI, i rischi da gestire, i costi e le applicazioni più efficaci nella Scuola Primaria, nella Scuola Secondaria e nella ricerca medica.</p>
+      <div style="display:flex; gap:.5rem; flex-wrap:wrap">
+        <a class="btn" href="#funzionamento">Inizia dal funzionamento</a>
+        <a class="btn alt" href="#primaria">Vai alle applicazioni</a>
+      </div>
+      <p class="notice" role="note"><strong>Consiglio rapido:</strong> partite da piccoli scenari d'uso e definite regole chiare per studenti e docenti (privacy, citazioni, limiti di utilizzo).</p>
+    </div>
+    <div class="hero side">
+      <div class="card">
+        <h3>Obiettivi del percorso</h3>
+        <div class="tick"><span class="dot"></span><div>Capire <strong>come funziona</strong> l'AI generativa e predittiva.</div></div>
+        <div class="tick"><span class="dot"></span><div>Riconoscere <strong>rischi, bias e limiti</strong> e come mitigarli.</div></div>
+        <div class="tick"><span class="dot"></span><div>Pianificare <strong>attività didattiche</strong> con esempi pronti.</div></div>
+        <div class="tick"><span class="dot"></span><div>Valutare <strong>costi</strong> e requisiti tecnici/organizzativi.</div></div>
+      </div>
+      <div class="card">
+        <h3>Tag rapidi</h3>
+        <div>
+          <span class="tag">prompting</span>
+          <span class="tag">valutazione</span>
+          <span class="tag">privacy</span>
+          <span class="tag">copyright</span>
+          <span class="tag">inclusione</span>
+          <span class="tag">STEM</span>
+          <span class="tag">lingua</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- FUNZIONAMENTO -->
+    <section id="funzionamento" class="section">
+      <div class="card">
+        <h2>Funzionamento generale dell'AI</h2>
+        <p>L'Intelligenza Artificiale comprende diverse tecniche. In ambito educativo incontrerete soprattutto:</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>AI <em>predittiva</em> (apprendimento automatico)</h3>
+            <ul>
+              <li><strong>Input → modello → output</strong>: il modello apprende <em>pattern</em> dai dati e fa previsioni/classificazioni.</li>
+              <li>Esempi: rilevazione di difficoltà di apprendimento, analisi di quiz, sistemi di raccomandazione.</li>
+              <li><strong>Dati di addestramento</strong> e <strong>metriche</strong> (accuratezza, recall) guidano la qualità.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>AI <em>generativa</em> (LLM, immagini, audio)</h3>
+            <ul>
+              <li>Produce testi, immagini, suoni a partire da prompt.</li>
+              <li>Funziona con <strong>probabilità</strong> sulle sequenze (es. parole) e può <strong>allucinare</strong> fatti.</li>
+              <li>Strumenti tipici: chatbot, assistenti alla scrittura, generatori di quiz, sintesi vocale.</li>
+            </ul>
+          </div>
+        </div>
+        <details>
+          <summary>Buone pratiche di prompting</summary>
+          <ul>
+            <li>Definisci <strong>ruolo, obiettivo, vincoli</strong> e il formato atteso.</li>
+            <li>Fornisci esempi ("<em>few-shot</em>") e criteri di valutazione.</li>
+            <li>Rendi i compiti <strong>trasparenti e tracciabili</strong> per gli studenti.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- RISCHI -->
+    <section id="rischi" class="section">
+      <div class="card">
+        <h2>Rischi derivanti dall'utilizzo</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Etici e legali</h3>
+            <ul>
+              <li><strong>Privacy e dati</strong>: limitare dati personali; usare strumenti conformi; consenso informato.</li>
+              <li><strong>Copyright</strong>: citare fonti, verificare licenze su testi/immagini generati.</li>
+              <li><strong>Bias e discriminazioni</strong>: audit dei risultati, rubriche per equità.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Didattici</h3>
+            <ul>
+              <li><strong>Dipendenza</strong>: progettare attività che richiedano ragionamento originale.</li>
+              <li><strong>Accuratezza</strong>: verificare fatti, stabilire criteri di citazione dell'AI.</li>
+              <li><strong>Valutazione</strong>: usare compiti autentici, orali, portfolio e co-valutazione.</li>
+            </ul>
+          </div>
+        </div>
+        <details>
+          <summary>Misure di mitigazione consigliate</summary>
+          <ul>
+            <li>Informativa agli studenti e <strong>policy d'istituto</strong> sull'uso dell'AI.</li>
+            <li>Rubriche che premiano <strong>processo, fonti e riflessione</strong>, non solo il prodotto.</li>
+            <li>Controlli: rilettura umana, citazioni, diari di apprendimento, verifiche in presenza.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- COSTI -->
+    <section id="costi" class="section">
+      <div class="card">
+        <h2>Costi</h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Diretti</h3>
+            <ul>
+              <li>Abbonamenti software/credits (chatbot, sintesi vocale, correzione esercizi).</li>
+              <li>Eventuali dispositivi (microfoni, cuffie, tablet) e licenze.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Indiretti</h3>
+            <ul>
+              <li>Tempo di <strong>formazione</strong> docenti e supporto tecnico.</li>
+              <li>Creazione e aggiornamento di materiali/banche dati.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Ottimizzazione</h3>
+            <ul>
+              <li>Preferire strumenti con <strong>piani educazione</strong> o open-source quando possibile.</li>
+              <li>Centralizzare gli acquisti a livello di istituto/rete.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="notice">Suggerimento: iniziare con una <strong>pilota</strong> di 6–8 settimane, misurare benefici e ridefinire i bisogni prima di scalare.</p>
+      </div>
+    </section>
+
+    <!-- APPLICAZIONI PRIMARIA -->
+    <section id="primaria" class="section">
+      <div class="card">
+        <h2>Applicazioni alla Scuola Primaria</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Attività consigliate</h3>
+            <ul>
+              <li><strong>Storie su misura</strong> con lessico controllato e illustrazioni generate.</li>
+              <li><strong>Giochi linguistici</strong>: rime, sinonimi/antònimi, completamento frasi.</li>
+              <li><strong>Matematica guidata</strong>: spiegazioni passo-passo e problemi graduati.</li>
+              <li><strong>Inclusione</strong>: testi semplificati, lettura ad alta voce, traduzioni.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Strumenti/strategie</h3>
+            <ul>
+              <li>Prompt con <em>personaggi</em> e <em>scenari</em> per motivare.</li>
+              <li>Rubriche semplici con pittogrammi per autovalutazione.</li>
+              <li>Attività offline/analogiche a corredo per equilibrio.</li>
+            </ul>
+          </div>
+        </div>
+        <details>
+          <summary>Esempio di prompt (narrazione)</summary>
+          <pre style="white-space: pre-wrap;">Sei un autore per bambini (8 anni). Scrivi una storia di 120 parole, 3 paragrafi, sul ciclo dell'acqua. Usa 5 parole del glossario: evaporazione, condensazione, precipitazione, nuvola, fiume. Concludi con 2 domande di comprensione.</pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- APPLICAZIONI SECONDARIA -->
+    <section id="secondaria" class="section">
+      <div class="card">
+        <h2>Applicazioni alla Scuola Secondaria</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Attività consigliate</h3>
+            <ul>
+              <li><strong>Laboratori di scrittura</strong>: brainstorming, scalette, revisioni con criteri.</li>
+              <li><strong>STEM</strong>: generazione di esercizi, simulazioni descrittive, debugger di idee.</li>
+              <li><strong>Lingue</strong>: conversazioni simulate, feedback su pronuncia (TTS/ASR).</li>
+              <li><strong>Compiti autentici</strong>: analisi di casi, dibattiti, report con fonti.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Valutazione & integrità</h3>
+            <ul>
+              <li>Richiedere <strong>traccia del processo</strong> (prompt, versioni, riflessioni).</li>
+              <li>Verifiche orali e consegne in classe per competenze critiche.</li>
+              <li>Compiti che integrano <strong>dati locali</strong> o esperimenti reali.</li>
+            </ul>
+          </div>
+        </div>
+        <details>
+          <summary>Esempio di prompt (saggio breve)</summary>
+          <pre style="white-space: pre-wrap;">Agisci come tutor di scrittura. Valuta questo saggio di 400 parole su cambiamento climatico rispetto a una rubrica (tesi, prove, coesione, stile). Fornisci punteggi 1–5 e suggerimenti mirati. Evidenzia 3 frasi da riscrivere e proponi alternative.</pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- RICERCA MEDICA -->
+    <section id="ricerca-medica" class="section">
+      <div class="card">
+        <h2>Applicazioni nella ricerca medica</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Ambiti d'uso</h3>
+            <ul>
+              <li><strong>Analisi testi scientifici</strong>: sintesi di letteratura, mappatura di studi.</li>
+              <li><strong>Immagini biomediche</strong>: supporto a segmentazione/classificazione (uso specialistico).</li>
+              <li><strong>Supporto sperimentale</strong>: generazione di ipotesi e protocolli (con supervisione).</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Cautele</h3>
+            <ul>
+              <li>Conformità etica e normativa; attenzione a <strong>dati sensibili</strong>.</li>
+              <li>Validazione con <strong>esperti</strong> e riproducibilità dei risultati.</li>
+              <li>Trasparenza su limiti del modello e fonti.</li>
+            </ul>
+          </div>
+        </div>
+        <details>
+          <summary>Esempio di prompt (revisione articoli)</summary>
+          <pre style="white-space: pre-wrap;">Sei un assistente di ricerca biomedica. Riassumi questi 3 abstract in 150 parole ciascuno, evidenziando: obiettivo, metodo, campione, risultati, limiti. Concludi con 5 domande per eventuale follow-up sperimentale.</pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- RISORSE OPERATIVE -->
+    <section class="section">
+      <div class="card">
+        <h2>Checklist rapida per l'adozione</h2>
+        <ul>
+          <li>Obiettivi didattici e rubriche definite.</li>
+          <li>Policy su privacy, citazioni e limiti d'uso.</li>
+          <li>Formazione docenti e supporto.</li>
+          <li>Strumenti selezionati e testati in pilota.</li>
+          <li>Monitoraggio impatto e piano di miglioramento.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 — Guida introduttiva all'uso dell'Intelligenza Artificiale in ambito didattico.</p>
+  </footer>
+
+</body>
+</html>
